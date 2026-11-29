@@ -36,6 +36,17 @@ test('actual IPC keeps same-root projects separate through publish, new-target r
  assert.equal((await ipc.checkProjectUpdates(config,'codex:p1')).rows[0].status,'publish');
  assert.equal((await ipc.syncProjectUpdates(config,'codex:p1')).receive,0);
  let cloudCurrent=(await ipc.catalog(config)).find(c=>c.projectId===first.projectId);
+ // A later publication can contain older history. Baseline direction is not authority.
+ const preserved=await fs.readFile(localFile,'utf8'),oldSession=core.parse(preserved.slice(0,preserved.indexOf(message('local update'))));
+ await core.publishProject(new core.Store(config),[oldSession],first.projectId,'p1','stale-device',undefined,undefined,require('../project-model.cjs').define('p1',cwd,[],[oldSession]),()=>{},{t1:cloudCurrent.objects[0].hash});
+ assert.equal((await ipc.checkProjectUpdates(config,'codex:p1')).rows[0].status,'publish');
+ const rollbackSync=await ipc.syncProjectUpdates(config,'codex:p1');assert.equal(rollbackSync.receive,0);assert.equal(await ipc.conversationPlan(),null);assert.equal(await fs.readFile(localFile,'utf8'),preserved);
+ cloudCurrent=(await ipc.catalog(config)).find(c=>c.projectId===first.projectId);assert.equal(cloudCurrent.objects[0].hash,core.hash(preserved));
+ // Cloud-only divergence must ask rather than silently replace unchanged local history.
+ const divergent=core.parse(oldSession.raw+message('different remote branch'));
+ await core.publishProject(new core.Store(config),[divergent],first.projectId,'p1','other',undefined,undefined,require('../project-model.cjs').define('p1',cwd,[],[divergent]),()=>{},{t1:cloudCurrent.objects[0].hash});
+ const branch=await ipc.syncProjectUpdates(config,'codex:p1');assert.equal(branch.needsChoices,true);assert.equal(branch.receive,0);assert.equal(branch.rows[0].status,'conflict');assert.equal(await fs.readFile(localFile,'utf8'),preserved);
+ await ipc.resolveProjectConflict(config,'codex:p1','t1','local',branch.rows[0]);cloudCurrent=(await ipc.catalog(config)).find(c=>c.projectId===first.projectId);
  let remoteRaw=await fs.readFile(localFile,'utf8')+message('remote update');
  let remoteSession=core.parse(remoteRaw);
  await core.publishProject(new core.Store(config),[remoteSession],first.projectId,'p1','other',undefined,undefined,require('../project-model.cjs').define('p1',cwd,[],[remoteSession]),()=>{},{t1:cloudCurrent.objects[0].hash});

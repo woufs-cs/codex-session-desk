@@ -4,7 +4,7 @@
 
 > 独立社区项目，与 OpenAI 无隶属关系。当前为 Windows x64 / macOS 预览版，原生项目接口仍可能随 Codex 版本变化。首次使用前请备份 Codex 数据。
 
-[下载最新版 Windows / macOS](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.16) · [报告问题](https://github.com/woufs-cs/codex-session-desk/issues)
+[下载最新版 Windows / macOS](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.17) · [报告问题](https://github.com/woufs-cs/codex-session-desk/issues)
 
 ![项目与对话界面](docs/images/projects.png)
 
@@ -39,7 +39,7 @@
 
 ## 下载与启动
 
-当前预览版 **0.16.0-beta.16**：项目使用完整当前清单，发布部分对话时继承其余成员；每条对话只维护一个当前云端版本，不自动分叉。不必逐次接收旧快照，直接接收当前清单即可。
+当前预览版 **0.16.0-beta.17**：项目使用完整当前清单，发布部分对话时继承其余成员；每条对话只维护一个当前云端版本，不自动分叉。不必逐次接收旧快照，直接接收当前清单即可。
 
 本机项目中先保存长期参与同步的对话，再点击“检查更新”查看待发布、待接收与双方更新，或点击“同步更新”。无冲突本机更新先发布，云端更新进入接收确认；目录未映射或有冲突时显示预览，需逐条选择。在本机项目的同步状态中点击“查看差异与选择”：采用本机并上传会立即更新云端，无需先接收或再点同步；采用云端并接收仅处理所选对话，并保留关闭 Codex、目录映射与替换确认。新对话显示“尚未纳入同步”，需勾选保存；取消勾选不代表删除云端对话。
 
@@ -51,11 +51,11 @@
 
 保留流式压缩、图片去重、校验凭据与扫描缓存。已知同步基线无需下载完整历史比较，仅首次关联或无法判定的变化深入检查。不可变发布元数据校验后保存在本机缓存，下次仅获取新记录；当前实现仍需列举记录名称，长时间累积大量记录时列表开销会增长。元数据总量设置安全上限以避免内存失控，原发布日志不删除，新增压缩检查点作为读取加速。读取旧格式与恢复原始对话继续支持。
 
-- [Windows Setup 安装版](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.16/SessionDesk-0.16.0-beta.16-Setup-win-x64.exe)
-- [Windows 单文件便携 EXE](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.16/SessionDesk-0.16.0-beta.16-portable-win-x64.exe)
-- [Apple Silicon Mac DMG](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.16/SessionDesk-0.16.0-beta.16-mac-arm64.dmg)
-- [Intel Mac DMG](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.16/SessionDesk-0.16.0-beta.16-mac-x64.dmg)
-- [全部附件、校验文件及验收限制](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.16)
+- [Windows Setup 安装版](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.17/SessionDesk-0.16.0-beta.17-Setup-win-x64.exe)
+- [Windows 单文件便携 EXE](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.17/SessionDesk-0.16.0-beta.17-portable-win-x64.exe)
+- [Apple Silicon Mac DMG](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.17/SessionDesk-0.16.0-beta.17-mac-arm64.dmg)
+- [Intel Mac DMG](https://github.com/woufs-cs/codex-session-desk/releases/download/v0.16.0-beta.17/SessionDesk-0.16.0-beta.17-mac-x64.dmg)
+- [全部附件、校验文件及验收限制](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.17)
 
 Mac 安装：打开 DMG，把应用拖入 Applications。包未签名／公证，必要时在系统“隐私与安全性”中允许打开。应用自带运行环境，无需安装 Node.js；仍需检测本机 Codex 连接程序。
 
@@ -73,7 +73,7 @@ Mac 安装：打开 DMG，把应用拖入 Applications。包未签名／公证�
 
 当前预览版同时提供 Setup 和单文件 portable EXE。
 
-也可以从 [Releases](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.16) 下载 **`SessionDesk-版本-portable-win-x64.exe`**：
+也可以从 [Releases](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.17) 下载 **`SessionDesk-版本-portable-win-x64.exe`**：
 
 1. 将这个 EXE 放到任意可写位置，例如 D 盘工具目录，双击即可启动。
 2. 无需安装、无需手动解压，不需要把 DLL 或 resources 文件夹放在旁边。
@@ -264,9 +264,9 @@ npm run dist:portable
 
 这是尚未经过 Mac 真机验收的预览源码；上方 0.15.6 是已发布的 Windows 稳定版本。Mac 首版不强制终止进程，未签名的构建也可能受到系统打开限制。详细安装、同步、打包和测试步骤见 [macOS 使用指南](docs/macos.md)。
 
-## 0.16.0-beta.16：桌面登记与单版本接收
+## 0.16.0-beta.17：桌面登记与单版本接收
 
-下载：[Windows / macOS 安装包](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.16)。Windows 选择 Setup EXE（安装版）或 portable EXE（便携版）；Apple Silicon 选择 mac-arm64.dmg，Intel Mac 选择 mac-x64.dmg，将应用拖入 Applications。Mac 包未签名或公证，系统可能要求在“隐私与安全性”中明确允许打开；不需要关闭系统安全功能。连接程序仍使用本机 Codex CLI，安装包不包含账号或用户配置。
+下载：[Windows / macOS 安装包](https://github.com/woufs-cs/codex-session-desk/releases/tag/v0.16.0-beta.17)。Windows 选择 Setup EXE（安装版）或 portable EXE（便携版）；Apple Silicon 选择 mac-arm64.dmg，Intel Mac 选择 mac-x64.dmg，将应用拖入 Applications。Mac 包未签名或公证，系统可能要求在“隐私与安全性”中明确允许打开；不需要关闭系统安全功能。连接程序仍使用本机 Codex CLI，安装包不包含账号或用户配置。
 
 接收冲突逐条选“保留本机”或“采用云端，替换本机”，同一 ID 仅保留当前版本，不再自动分叉、不保存永久对话备份。手动接收预览选择保留本机后，仍需发布；新版本机项目的“采用本机并上传”会直接完成发布。云端已有快照及本机历史分叉不会自动删除。
 
@@ -290,3 +290,7 @@ macOS `/tmp`、`/var`、`/etc` 仅在实际解析为对应 `/private/...` 系统
 扫描同时支持 `.jsonl` 和 `.jsonl.zst`，上传完整原始历史，而不是仅导出界面摘要。解压、映射与导出按流处理，解压后的单文件上限仍为 512 MB。接收更新的分页对话时，需退出 Codex；应用只重建目标对话的派生索引，其他对话不受影响。未知数据库结构会停止处理并报告原因。仅有分页数据库、没有完整原始文件时，仍提示历史不可用，不会将不完整记录作为完整对话上传。
 
 建议两台机器都升级，并在连接设置中重新自动检测 Codex 连接程序。Windows 原生分页读取、追加、覆盖和实际 EXE 启动已做隔离验证；Mac 安装包经 CI 构建与自动测试，真实桌面侧栏显示仍需真机验收。
+
+### beta.17：防止旧云端历史覆盖本机
+
+同步基准只用于跳过已经确认一致的版本；任一侧内容变化后，比较实际历史再决定方向。本机包含云端历史时待发布，云端包含本机时待接收，双方不同则逐条选择，不以发布或修改时间判定新旧。已验证的内容比较在本次运行中按双方内容校验和及目录映射缓存（最多 256 项），版本或映射变化后重新比较。兼容已有同步库，无需重新发布项目。

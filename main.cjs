@@ -31,6 +31,8 @@ const localBinding=(config,id)=>Object.keys(state.bindings).map(k=>{try{const a=
 const bindingKey=(config,cwd)=>JSON.stringify([config.type,config.type==='webdav'?config.url:config.directory,config.username||'',cwd.toLowerCase()]);
 const scope=c=>`${c.url || ''}\n${c.username || ''}`;
 function storage(config) {return new core.Store({...config,verificationCacheDirectory:path.join(app.getPath('userData'),'verified-remote-resources'),password:config.password||(scope(config)===secretScope?secret:'')});}
+// Content-addressed comparisons remain valid only for these exact hashes and mappings.
+const historyRelations=new Map();
 async function checkUpdates(config,ref){
  const p=profileFor(ref);if(!p)throw Error('请先保存参与同步的对话');const key=desktopBindingKey(config,ref),id=state.desktopBindings[key];
  const cloud=id?(await core.catalog(storage(config).child('SessionDesk').child('projects').child('p-'+id)).catch(e=>{if(e.status===404||e.code==='ENOENT')return [];throw e;})):[];
@@ -39,9 +41,11 @@ async function checkUpdates(config,ref){
  const source=await sourceSelection(ref,fresh),bases=state.syncBaselines[key]||={},rows=[];
  for(const tid of ids){const cloudConflict=remote?.cloudConflicts?.find(c=>c.id===tid);if(cloudConflict){rows.push({id:tid,title:cloudConflict.variants[0]?.object.name||tid,status:'cloud-conflict'});continue;}const local=fresh.sessions.find(s=>s.id===tid),r=remote?.objects.find(o=>o.id===tid);let status=require('./project-current.cjs').classify(local,r,bases[tid]);
   if(status==='compare'){
-   const target=core.projectStore(storage(config),remote);await core.download(target,{...remote,objects:[r]},[],path.join(app.getPath('userData'),'staging'),progress,{deferCompare:true});
    const mappings=(remote.definition?.roots||[]).map(root=>({sourcePath:root.sourcePath,targetPath:p.rootMap?.[model.canonical(root.sourcePath)]||(root.primary||root.id==='root-0'?p.cwd:root.sourcePath)}));
-   const relation=await require('./sync-worker.cjs').run('compare',{local:{file:local.file},remote:{file:path.join(app.getPath('userData'),'staging',r.hash+'.jsonl')},mappings});status={identical:'synced',ahead:'publish',grow:'receive',conflict:'conflict'}[relation];
+   const comparisonKey=JSON.stringify([local.digest,r.hash,mappings]);let relation=historyRelations.get(comparisonKey);
+   if(!relation){const target=core.projectStore(storage(config),remote);await core.download(target,{...remote,objects:[r]},[],path.join(app.getPath('userData'),'staging'),progress,{deferCompare:true});relation=await require('./sync-worker.cjs').run('compare',{local:{file:local.file},remote:{file:path.join(app.getPath('userData'),'staging',r.hash+'.jsonl')},mappings});
+    if(await require('./session-io.cjs').hashFile(local.file)!==local.digest)throw Error('对话在比较期间变化，请结束任务后重新检查');historyRelations.set(comparisonKey,relation);if(historyRelations.size>256)historyRelations.delete(historyRelations.keys().next().value);}
+   status={identical:'synced',ahead:'publish',grow:'receive',conflict:'conflict'}[relation];
   }
   if(status==='publish'&&!p.threadIds.includes(tid))status='untracked';
   if(status==='synced')bases[tid]={local:local.digest,cloud:r.hash};
