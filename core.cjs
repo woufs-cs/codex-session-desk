@@ -178,8 +178,22 @@ class Store {
   }
   async list() {
     if(this.config.type!=='webdav') return fs.readdir(this.config.directory);
-    const xml=await (await this.request('','PROPFIND')).text();
-    return [...xml.matchAll(/<(?:[\w-]+:)?href\b[^>]*>([^<]+)<\/(?:[\w-]+:)?href>/gi)].map(m=>decodeURIComponent(m[1].split('/').filter(Boolean).at(-1)||''));
+    const names=new Set(),visited=new Set();let key='',bytes=0;
+    for(let page=0;page<128;page++){
+      if(visited.has(key))throw Error('WebDAV 目录分页重复，无法确认完整清单');visited.add(key);
+      const response=await this.request(key,'PROPFIND'),chunks=[];let pageBytes=0;
+      for await(const b of response.body){pageBytes+=b.length;bytes+=b.length;if(pageBytes>8*1024*1024||bytes>64*1024*1024)throw Error('WebDAV 目录超过安全读取上限');chunks.push(Buffer.from(b));}
+      const xml=Buffer.concat(chunks).toString('utf8');
+      for(const m of xml.matchAll(/<(?:[\w-]+:)?href\b[^>]*>([^<]+)<\/(?:[\w-]+:)?href>/gi))names.add(decodeURIComponent(m[1].split('/').filter(Boolean).at(-1)||''));
+      if(names.size>100000)throw Error('WebDAV 目录条目超过安全读取上限');
+      const links=response.headers.get('link')||'',nextLinks=[...links.matchAll(/<([^>]+)>\s*((?:;\s*[^,<]*)*)/g)].filter(m=>/;\s*rel\s*=\s*(?:"[^"]*\bnext\b[^"]*"|next)(?:\s*;|\s*$)/i.test(m[2]));
+      if(!nextLinks.length){if(/\bnext\b/i.test(links))throw Error('WebDAV 下一页链接无法识别');return [...names];}
+      if(nextLinks.length!==1)throw Error('WebDAV 返回多个下一页链接');
+      const base=new URL(this.url),next=new URL(nextLinks[0][1],this.url+key);
+      if(next.origin!==base.origin||next.username||next.password||next.hash||decodeURIComponent(next.pathname)!==decodeURIComponent(base.pathname))throw Error('WebDAV 下一页地址不在当前目录，已停止读取');
+      key=next.search;
+    }
+    throw Error('WebDAV 目录分页超过安全读取上限');
   }
   async test() {
     const key=`probe-${uuid()}.txt`,content=uuid();
